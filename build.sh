@@ -17,8 +17,9 @@ if [[ "${1:-}" == "--install" ]]; then
   cp "${ROOT_DIR}/plugin.json" "${PLUGIN_DIR}/plugin.json"
   cp "${ROOT_DIR}/mcp_config.json" "${PLUGIN_DIR}/mcp_config.json"
   cp "${ROOT_DIR}/assets/logo.svg" "${PLUGIN_DIR}/assets/logo.svg"
-  cp "${ROOT_DIR}/bin/git-clone-server" "${PLUGIN_DIR}/bin/git-clone-server"
-  chmod +x "${PLUGIN_DIR}/bin/git-clone-server"
+  cp "${ROOT_DIR}/bin/git-clone-server" "${PLUGIN_DIR}/bin/git-clone-server.tmp"
+  chmod +x "${PLUGIN_DIR}/bin/git-clone-server.tmp"
+  mv -f "${PLUGIN_DIR}/bin/git-clone-server.tmp" "${PLUGIN_DIR}/bin/git-clone-server"
   echo "Installed to ${PLUGIN_DIR}"
 else
   echo "[3/3] Skipping install (run './build.sh --install' to deploy to ${PLUGIN_DIR})"
