@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Git Clone</title>
+    <link rel="stylesheet" href="./src/styles.css" />
+  </head>
+  <body>
+    <main class="page">
+      <section class="card" aria-labelledby="app-title">
+        <header class="header">
+          <div class="title-row">
+            <span class="icon-badge" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="6" y1="3" x2="6" y2="15"></line>
+                <circle cx="18" cy="6" r="3"></circle>
+                <circle cx="6" cy="18" r="3"></circle>
+                <path d="M18 9a9 9 0 0 1-9 9"></path>
+              </svg>
+            </span>
+            <div>
+              <h1 id="app-title">Git Clone</h1>
+              <p class="subtitle">输入仓库地址与目标父目录，一键克隆到本地</p>
+            </div>
+          </div>
+        </header>
+
+        <form id="clone-form" class="form" novalidate>
+          <div class="field">
+            <label for="git-url">Git 仓库地址</label>
+            <input
+              id="git-url"
+              name="url"
+              type="text"
+              autocomplete="off"
+              spellcheck="false"
+              placeholder="https://github.com/owner/repo.git 或 git@github.com:owner/repo.git"
+              required
+            />
+          </div>
+
+          <div class="field">
+            <label for="parent-dir">目标父目录</label>
+            <input
+              id="parent-dir"
+              name="parentDir"
+              type="text"
+              autocomplete="off"
+              spellcheck="false"
+              placeholder="~/projects"
+              required
+            />
+          </div>
+
+          <div id="preview-box" class="preview" hidden>
+            <span class="preview-label">将克隆到</span>
+            <code id="preview-path" class="preview-path"></code>
+          </div>
+
+          <div class="actions">
+            <button id="clone-btn" type="submit" class="btn-primary">
+              <span id="btn-spinner" class="spinner" hidden aria-hidden="true"></span>
+              <span id="btn-text">开始克隆</span>
+            </button>
+          </div>
+        </form>
+
+        <div id="result-box" class="result" hidden role="status" aria-live="polite">
+          <div id="result-header" class="result-header"></div>
+          <div id="result-body" class="result-body"></div>
+          <div id="result-actions" class="result-actions" hidden>
+            <code id="cloned-path" class="cloned-path"></code>
+            <button id="copy-btn" type="button" class="btn-secondary">复制路径</button>
+          </div>
+          <p id="result-hint" class="result-hint" hidden>
+            可直接切到左侧 <strong>Projects</strong> 面板打开该目录。
+          </p>
+        </div>
+      </section>
+    </main>
+    <script type="module" src="./src/app.ts"></script>
+  </body>
+</html>
