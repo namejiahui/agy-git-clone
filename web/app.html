@@ -49,17 +49,12 @@
                 type="text"
                 autocomplete="off"
                 spellcheck="false"
-                placeholder="~/projects"
+                placeholder="选择或输入目标父目录"
                 required
               />
               <button id="browse-btn" type="button" class="btn-secondary">浏览…</button>
             </div>
             <div id="quick-dirs" class="quick-dirs" hidden aria-label="常用与最近目录"></div>
-          </div>
-
-          <div id="preview-box" class="preview" hidden>
-            <span class="preview-label">将克隆到</span>
-            <code id="preview-path" class="preview-path"></code>
           </div>
 
           <div class="actions">
@@ -84,47 +79,7 @@
       </section>
     </main>
 
-    <div id="dir-modal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="modal-title">
-      <div class="modal-panel">
-        <header class="modal-header">
-          <h2 id="modal-title">选择目标父目录</h2>
-          <button id="modal-close-btn" type="button" class="icon-btn" aria-label="关闭">✕</button>
-        </header>
-
-        <div id="modal-shortcuts" class="modal-shortcuts" hidden></div>
-
-        <div class="modal-toolbar">
-          <button id="modal-up-btn" type="button" class="btn-secondary btn-sm">上一级</button>
-          <code id="modal-current-path" class="modal-path" title=""></code>
-          <label class="toggle-hidden">
-            <input id="modal-hidden-cb" type="checkbox" />
-            <span>隐藏目录</span>
-          </label>
-          <button id="modal-new-folder-btn" type="button" class="btn-secondary btn-sm">+ 新建</button>
-        </div>
-
-        <form id="new-folder-form" class="new-folder-bar" hidden>
-          <input
-            id="new-folder-input"
-            type="text"
-            autocomplete="off"
-            spellcheck="false"
-            placeholder="输入新文件夹名称"
-          />
-          <button type="submit" class="btn-primary btn-sm">创建</button>
-          <button id="new-folder-cancel" type="button" class="btn-secondary btn-sm">取消</button>
-        </form>
-
-        <div id="modal-error" class="modal-error" hidden></div>
-
-        <div id="modal-dir-list" class="dir-list" role="listbox" aria-label="子目录列表"></div>
-
-        <footer class="modal-footer">
-          <button id="modal-cancel-btn" type="button" class="btn-secondary">取消</button>
-          <button id="modal-select-btn" type="button" class="btn-primary">选择当前目录</button>
-        </footer>
-      </div>
-    </div>
+    <dir-browser-modal id="dir-modal"></dir-browser-modal>
 
     <script type="module" src="./src/app.ts"></script>
   </body>

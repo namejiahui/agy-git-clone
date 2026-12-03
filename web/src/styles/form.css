@@ -1,0 +1,106 @@
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  & label {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--color-text-primary, #1f2328);
+  }
+}
+
+.input-with-btn {
+  display: flex;
+  gap: 8px;
+  align-items: stretch;
+
+  & input {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+.quick-dirs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.result {
+  margin-top: 18px;
+  padding: 12px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--color-border-primary, #d0d7de);
+  background: var(--color-background-primary, #ffffff);
+
+  &.result--success {
+    border-color: var(--color-border-success, #1a7f37);
+    background: var(--color-background-success, rgba(26, 127, 55, 0.08));
+
+    & .result-header {
+      color: var(--color-text-success, #1a7f37);
+    }
+  }
+
+  &.result--error {
+    border-color: var(--color-border-danger, #cf222e);
+    background: var(--color-background-danger, rgba(207, 34, 46, 0.08));
+
+    & .result-header {
+      color: var(--color-text-danger, #cf222e);
+    }
+  }
+}
+
+.result-header {
+  font-weight: 600;
+  font-size: 13px;
+  margin-bottom: 4px;
+}
+
+.result-body {
+  font-size: 13px;
+  color: var(--color-text-primary, #1f2328);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.result-actions {
+  margin-top: 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: var(--color-background-primary, #ffffff);
+  border: 1px solid var(--color-border-secondary, #d8dee4);
+}
+
+.cloned-path {
+  flex: 1;
+  min-width: 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.result-hint {
+  margin: 10px 0 0;
+  font-size: 12px;
+  color: var(--color-text-secondary, #59636e);
+}
