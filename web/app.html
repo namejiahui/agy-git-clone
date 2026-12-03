@@ -21,7 +21,7 @@
             </span>
             <div>
               <h1 id="app-title">Git Clone</h1>
-              <p class="subtitle">输入仓库地址与目标父目录，一键克隆到本地</p>
+              <p class="subtitle">输入仓库地址，点选或浏览目标父目录即可克隆</p>
             </div>
           </div>
         </header>
@@ -42,15 +42,19 @@
 
           <div class="field">
             <label for="parent-dir">目标父目录</label>
-            <input
-              id="parent-dir"
-              name="parentDir"
-              type="text"
-              autocomplete="off"
-              spellcheck="false"
-              placeholder="~/projects"
-              required
-            />
+            <div class="input-with-btn">
+              <input
+                id="parent-dir"
+                name="parentDir"
+                type="text"
+                autocomplete="off"
+                spellcheck="false"
+                placeholder="~/projects"
+                required
+              />
+              <button id="browse-btn" type="button" class="btn-secondary">浏览…</button>
+            </div>
+            <div id="quick-dirs" class="quick-dirs" hidden aria-label="常用与最近目录"></div>
           </div>
 
           <div id="preview-box" class="preview" hidden>
@@ -79,6 +83,49 @@
         </div>
       </section>
     </main>
+
+    <div id="dir-modal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="modal-panel">
+        <header class="modal-header">
+          <h2 id="modal-title">选择目标父目录</h2>
+          <button id="modal-close-btn" type="button" class="icon-btn" aria-label="关闭">✕</button>
+        </header>
+
+        <div id="modal-shortcuts" class="modal-shortcuts" hidden></div>
+
+        <div class="modal-toolbar">
+          <button id="modal-up-btn" type="button" class="btn-secondary btn-sm">上一级</button>
+          <code id="modal-current-path" class="modal-path" title=""></code>
+          <label class="toggle-hidden">
+            <input id="modal-hidden-cb" type="checkbox" />
+            <span>隐藏目录</span>
+          </label>
+          <button id="modal-new-folder-btn" type="button" class="btn-secondary btn-sm">+ 新建</button>
+        </div>
+
+        <form id="new-folder-form" class="new-folder-bar" hidden>
+          <input
+            id="new-folder-input"
+            type="text"
+            autocomplete="off"
+            spellcheck="false"
+            placeholder="输入新文件夹名称"
+          />
+          <button type="submit" class="btn-primary btn-sm">创建</button>
+          <button id="new-folder-cancel" type="button" class="btn-secondary btn-sm">取消</button>
+        </form>
+
+        <div id="modal-error" class="modal-error" hidden></div>
+
+        <div id="modal-dir-list" class="dir-list" role="listbox" aria-label="子目录列表"></div>
+
+        <footer class="modal-footer">
+          <button id="modal-cancel-btn" type="button" class="btn-secondary">取消</button>
+          <button id="modal-select-btn" type="button" class="btn-primary">选择当前目录</button>
+        </footer>
+      </div>
+    </div>
+
     <script type="module" src="./src/app.ts"></script>
   </body>
 </html>
