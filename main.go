@@ -13,6 +13,7 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/bril/antigravity-git-clone/internal/dirbrowser"
 	"github.com/bril/antigravity-git-clone/internal/gitclone"
 	"github.com/bril/antigravity-git-clone/internal/store"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
@@ -30,12 +31,24 @@ var embeddedAppHTML string
 type openGitCloneInput struct{}
 
 type openGitCloneOutput struct {
-	DefaultDir string `json:"defaultDir"`
+	DefaultDir string             `json:"defaultDir"`
+	RecentDirs []string           `json:"recentDirs,omitempty"`
+	Shortcuts  []dirbrowser.Entry `json:"shortcuts,omitempty"`
 }
 
 type cloneRepoInput struct {
 	URL       string `json:"url" jsonschema:"Git repository URL to clone"`
 	ParentDir string `json:"parentDir,omitempty" jsonschema:"Optional target parent directory"`
+}
+
+type listDirsInput struct {
+	Path          string `json:"path,omitempty" jsonschema:"Directory path to inspect"`
+	IncludeHidden bool   `json:"includeHidden,omitempty" jsonschema:"Whether to include hidden directories"`
+}
+
+type createDirInput struct {
+	ParentPath string `json:"parentPath" jsonschema:"Parent directory path"`
+	Name       string `json:"name" jsonschema:"New folder name"`
 }
 
 func defaultDataDir() string {
@@ -91,7 +104,7 @@ func newMCPServer(cfgStore *store.Store, runner gitclone.CommandRunner) *mcp.Ser
 	mcp.AddTool(server, &mcp.Tool{
 		Name:        "open_git_clone",
 		Title:       "Git Clone",
-		Description: "Open the Git Clone assistant view with the remembered default directory.",
+		Description: "Open the Git Clone assistant view with the remembered default directory and shortcuts.",
 		Meta: mcp.Meta{
 			"ui": map[string]any{
 				"resourceUri": appResourceURI,
@@ -110,7 +123,11 @@ func newMCPServer(cfgStore *store.Store, runner gitclone.CommandRunner) *mcp.Ser
 		if err != nil {
 			return nil, openGitCloneOutput{}, fmt.Errorf("load config: %w", err)
 		}
-		out := openGitCloneOutput{DefaultDir: cfg.DefaultDir}
+		out := openGitCloneOutput{
+			DefaultDir: cfg.DefaultDir,
+			RecentDirs: cfg.RecentDirs,
+			Shortcuts:  dirbrowser.Shortcuts(),
+		}
 		return &mcp.CallToolResult{
 			Content: []mcp.Content{
 				&mcp.TextContent{Text: fmt.Sprintf("Git Clone ready (default directory: %s)", cfg.DefaultDir)},
@@ -145,8 +162,8 @@ func newMCPServer(cfgStore *store.Store, runner gitclone.CommandRunner) *mcp.Ser
 			return nil, gitclone.Result{}, err
 		}
 
-		if err := cfgStore.Save(store.Config{DefaultDir: parentDir}); err != nil {
-			log.Printf("warning: failed to persist defaultDir %q: %v", parentDir, err)
+		if err := cfgStore.RecordDir(parentDir); err != nil {
+			log.Printf("warning: failed to persist recent dir %q: %v", parentDir, err)
 		}
 
 		return &mcp.CallToolResult{
@@ -154,6 +171,48 @@ func newMCPServer(cfgStore *store.Store, runner gitclone.CommandRunner) *mcp.Ser
 				&mcp.TextContent{Text: fmt.Sprintf("Cloned %s into %s", res.RepoName, res.Path)},
 			},
 		}, res, nil
+	})
+
+	mcp.AddTool(server, &mcp.Tool{
+		Name:        "app_list_dirs",
+		Title:       "List Directories",
+		Description: "List subdirectories for the built-in folder picker.",
+		Meta: mcp.Meta{
+			"ui": map[string]any{
+				"visibility": []string{"app"},
+			},
+		},
+	}, func(_ context.Context, _ *mcp.CallToolRequest, in listDirsInput) (*mcp.CallToolResult, dirbrowser.ListResult, error) {
+		res, err := dirbrowser.List(in.Path, in.IncludeHidden)
+		if err != nil {
+			return nil, dirbrowser.ListResult{}, err
+		}
+		return &mcp.CallToolResult{
+			Content: []mcp.Content{
+				&mcp.TextContent{Text: fmt.Sprintf("Listed %d directories in %s", len(res.Dirs), res.CurrentPath)},
+			},
+		}, res, nil
+	})
+
+	mcp.AddTool(server, &mcp.Tool{
+		Name:        "app_create_dir",
+		Title:       "Create Directory",
+		Description: "Create a new folder inside the selected directory.",
+		Meta: mcp.Meta{
+			"ui": map[string]any{
+				"visibility": []string{"app"},
+			},
+		},
+	}, func(_ context.Context, _ *mcp.CallToolRequest, in createDirInput) (*mcp.CallToolResult, dirbrowser.Entry, error) {
+		entry, err := dirbrowser.CreateDir(in.ParentPath, in.Name)
+		if err != nil {
+			return nil, dirbrowser.Entry{}, err
+		}
+		return &mcp.CallToolResult{
+			Content: []mcp.Content{
+				&mcp.TextContent{Text: fmt.Sprintf("Created directory %s", entry.Path)},
+			},
+		}, entry, nil
 	})
 
 	return server

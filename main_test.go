@@ -75,7 +75,7 @@ func TestServerResourcesAndTools(t *testing.T) {
 		t.Fatalf("open_git_clone returned IsError=true")
 	}
 
-	// Verify app_clone_repo clones and persists defaultDir.
+	// Verify app_clone_repo clones and persists defaultDir + recentDirs.
 	cloneRes, err := session.CallTool(ctx, &mcp.CallToolParams{
 		Name: "app_clone_repo",
 		Arguments: map[string]any{
@@ -103,7 +103,7 @@ func TestServerResourcesAndTools(t *testing.T) {
 		t.Fatalf("unexpected structuredContent: %v", parsed)
 	}
 
-	// Verify open_git_clone now returns the persisted parentDir.
+	// Verify open_git_clone now returns the persisted parentDir in defaultDir & recentDirs.
 	openAfter, err := session.CallTool(ctx, &mcp.CallToolParams{
 		Name:      "open_git_clone",
 		Arguments: map[string]any{},
@@ -114,5 +114,31 @@ func TestServerResourcesAndTools(t *testing.T) {
 	rawOpen, _ := json.Marshal(openAfter.StructuredContent)
 	if !strings.Contains(string(rawOpen), parentDir) {
 		t.Fatalf("expected persisted defaultDir %q in %s", parentDir, string(rawOpen))
+	}
+
+	// Verify app_create_dir and app_list_dirs.
+	createRes, err := session.CallTool(ctx, &mcp.CallToolParams{
+		Name: "app_create_dir",
+		Arguments: map[string]any{
+			"parentPath": parentDir,
+			"name":       "sub-team",
+		},
+	})
+	if err != nil || createRes.IsError {
+		t.Fatalf("app_create_dir failed: err=%v res=%+v", err, createRes)
+	}
+
+	listRes, err := session.CallTool(ctx, &mcp.CallToolParams{
+		Name: "app_list_dirs",
+		Arguments: map[string]any{
+			"path": parentDir,
+		},
+	})
+	if err != nil || listRes.IsError {
+		t.Fatalf("app_list_dirs failed: err=%v res=%+v", err, listRes)
+	}
+	rawList, _ := json.Marshal(listRes.StructuredContent)
+	if !strings.Contains(string(rawList), "sub-team") {
+		t.Fatalf("expected created directory in list output: %s", string(rawList))
 	}
 }
