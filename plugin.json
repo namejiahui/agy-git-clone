@@ -1,0 +1,7 @@
+{
+  "name": "git-clone",
+  "displayName": "Git Clone",
+  "description": "Clone a Git repository by URL into a local directory.",
+  "version": "0.1.0",
+  "logo": "assets/logo.svg"
+}
