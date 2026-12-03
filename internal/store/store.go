@@ -5,17 +5,20 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"strings"
 )
 
 const (
 	// DefaultParentDir is used when no previous directory has been saved.
 	DefaultParentDir = "~/projects"
 	configFileName   = "config.json"
+	maxRecentDirs    = 8
 )
 
 // Config stores persisted user preferences for the Git Clone plugin.
 type Config struct {
-	DefaultDir string `json:"defaultDir"`
+	DefaultDir string   `json:"defaultDir"`
+	RecentDirs []string `json:"recentDirs,omitempty"`
 }
 
 // Store manages reading and writing Config in the plugin data directory.
@@ -90,4 +93,32 @@ func (s *Store) Save(cfg Config) error {
 	}
 	cleanup = false
 	return nil
+}
+
+// RecordDir updates DefaultDir and prepends dir to RecentDirs (deduplicated, capped).
+func (s *Store) RecordDir(dir string) error {
+	trimmed := strings.TrimSpace(dir)
+	if trimmed == "" {
+		return nil
+	}
+
+	cfg, err := s.Load()
+	if err != nil {
+		cfg = Config{}
+	}
+	cfg.DefaultDir = trimmed
+
+	recent := make([]string, 0, maxRecentDirs)
+	recent = append(recent, trimmed)
+	for _, existing := range cfg.RecentDirs {
+		if existing == "" || samePath(existing, trimmed) {
+			continue
+		}
+		recent = append(recent, existing)
+		if len(recent) >= maxRecentDirs {
+			break
+		}
+	}
+	cfg.RecentDirs = recent
+	return s.Save(cfg)
 }
