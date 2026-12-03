@@ -4,7 +4,8 @@ import {
   applyHostStyleVariables,
 } from '@modelcontextprotocol/ext-apps';
 import { copyToClipboard } from './clipboard';
-import { DirBrowserModal, type DirSelectDetail } from './dirModal';
+import './dirModal';
+import type { DirBrowserModal, DirSelectDetail } from './dirModal';
 import { renderChips, requireEl, type ChipItem } from './dom';
 import {
   extractTextContent,
