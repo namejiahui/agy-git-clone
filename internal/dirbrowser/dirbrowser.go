@@ -22,11 +22,14 @@ type Entry struct {
 
 // ListResult contains the contents and navigation metadata for a directory.
 type ListResult struct {
-	CurrentPath string  `json:"currentPath"`
-	ParentPath  string  `json:"parentPath,omitempty"`
-	AtRoot      bool    `json:"atRoot"`
-	Shortcuts   []Entry `json:"shortcuts"`
-	Dirs        []Entry `json:"dirs"`
+	CurrentPath  string  `json:"currentPath"`
+	DisplayPath  string  `json:"displayPath,omitempty"`
+	ParentPath   string  `json:"parentPath,omitempty"`
+	AtRoot       bool    `json:"atRoot"`
+	Selectable   bool    `json:"selectable"`
+	CanCreateDir bool    `json:"canCreateDir"`
+	Shortcuts    []Entry `json:"shortcuts"`
+	Dirs         []Entry `json:"dirs"`
 }
 
 // Shortcuts returns common existing directories under the user's home directory.
@@ -124,11 +127,13 @@ func List(rawPath string, includeHidden bool) (ListResult, error) {
 
 	parentPath, atRoot := resolveParent(cleanPath)
 	return ListResult{
-		CurrentPath: cleanPath,
-		ParentPath:  parentPath,
-		AtRoot:      atRoot,
-		Shortcuts:   Shortcuts(),
-		Dirs:        dirs,
+		CurrentPath:  cleanPath,
+		ParentPath:   parentPath,
+		AtRoot:       atRoot,
+		Selectable:   true,
+		CanCreateDir: true,
+		Shortcuts:    Shortcuts(),
+		Dirs:         dirs,
 	}, nil
 }
 

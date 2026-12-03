@@ -15,10 +15,13 @@ func isDrivesView(rawPath string) bool {
 
 func drivesListResult() ListResult {
 	return ListResult{
-		CurrentPath: windowsDrivesSentinel,
-		AtRoot:      true,
-		Shortcuts:   Shortcuts(),
-		Dirs:        windowsDrives(),
+		CurrentPath:  windowsDrivesSentinel,
+		DisplayPath:  "此电脑（选择盘符）",
+		AtRoot:       true,
+		Selectable:   false,
+		CanCreateDir: false,
+		Shortcuts:    Shortcuts(),
+		Dirs:         windowsDrives(),
 	}
 }
 
