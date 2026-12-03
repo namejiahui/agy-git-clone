@@ -1,9 +1,11 @@
 # Build artifacts
 /bin/
 /git-clone-server
+web/dist/
 
 # Node dependencies
 web/node_modules/
+.pnpm-store/
 
 # OS / Editor
 .DS_Store
