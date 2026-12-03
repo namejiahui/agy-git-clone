@@ -1,8 +1,14 @@
 {
   "mcpServers": {
     "git-clone": {
-      "command": "${PLUGIN_ROOT}/bin/git-clone-server",
-      "args": ["--data_dir=${PLUGIN_DATA}"]
+      "command": "sh",
+      "args": [
+        "-c",
+        "exec \"$1\" --data_dir=\"$2\"",
+        "--",
+        "${PLUGIN_ROOT}/bin/git-clone-server",
+        "${PLUGIN_DATA}"
+      ]
     }
   }
 }
