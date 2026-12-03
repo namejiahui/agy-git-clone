@@ -11,6 +11,8 @@ import (
 	"path"
 	"path/filepath"
 	"strings"
+
+	"github.com/bril/antigravity-git-clone/internal/pathutil"
 )
 
 // Result describes a successful git clone operation.
@@ -62,7 +64,7 @@ func ParseRepoName(rawURL string) (string, error) {
 		}
 		hostPart := u[:colonIdx]
 		rawPath = u[colonIdx+1:]
-		if strings.Contains(hostPart, "/") || rawPath == "" {
+		if len(hostPart) <= 1 || strings.ContainsAny(hostPart, "/\\") || rawPath == "" || strings.Contains(rawPath, "\\") {
 			return "", errors.New("invalid SCP-like git URL")
 		}
 		if atIdx := strings.Index(hostPart, "@"); atIdx >= 0 {
@@ -84,30 +86,6 @@ func ParseRepoName(rawURL string) (string, error) {
 		return "", fmt.Errorf("invalid repository name extracted from URL %q", rawURL)
 	}
 	return repoName, nil
-}
-
-// ExpandAndCleanDir expands a leading ~ to the user's home directory and returns an absolute cleaned path.
-func ExpandAndCleanDir(dir string) (string, error) {
-	d := strings.TrimSpace(dir)
-	if d == "" {
-		return "", errors.New("parent directory is required")
-	}
-	if d == "~" || strings.HasPrefix(d, "~/") || strings.HasPrefix(d, "~\\") {
-		home, err := os.UserHomeDir()
-		if err != nil {
-			return "", fmt.Errorf("resolve home directory: %w", err)
-		}
-		if d == "~" {
-			d = home
-		} else {
-			d = filepath.Join(home, d[2:])
-		}
-	}
-	abs, err := filepath.Abs(d)
-	if err != nil {
-		return "", fmt.Errorf("resolve directory %q: %w", dir, err)
-	}
-	return filepath.Clean(abs), nil
 }
 
 // CheckDestination verifies that destPath does not already exist as a file or non-empty directory.
@@ -165,7 +143,7 @@ func CloneWithRunner(ctx context.Context, rawURL, parentDir string, runner Comma
 		return Result{}, err
 	}
 
-	cleanParent, err := ExpandAndCleanDir(parentDir)
+	cleanParent, err := pathutil.ExpandAndCleanDir(parentDir)
 	if err != nil {
 		return Result{}, err
 	}

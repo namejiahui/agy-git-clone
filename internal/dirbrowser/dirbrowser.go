@@ -9,10 +9,8 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/bril/antigravity-git-clone/internal/gitclone"
+	"github.com/bril/antigravity-git-clone/internal/pathutil"
 )
-
-const windowsDrivesSentinel = "__drives__"
 
 // Entry represents a selectable directory or shortcut.
 type Entry struct {
@@ -28,7 +26,6 @@ type ListResult struct {
 	AtRoot       bool    `json:"atRoot"`
 	Selectable   bool    `json:"selectable"`
 	CanCreateDir bool    `json:"canCreateDir"`
-	Shortcuts    []Entry `json:"shortcuts"`
 	Dirs         []Entry `json:"dirs"`
 }
 
@@ -88,7 +85,7 @@ func List(rawPath string, includeHidden bool) (ListResult, error) {
 		}
 	}
 
-	cleanPath, err := gitclone.ExpandAndCleanDir(target)
+	cleanPath, err := pathutil.ExpandAndCleanDir(target)
 	if err != nil {
 		return ListResult{}, err
 	}
@@ -132,7 +129,6 @@ func List(rawPath string, includeHidden bool) (ListResult, error) {
 		AtRoot:       atRoot,
 		Selectable:   true,
 		CanCreateDir: true,
-		Shortcuts:    Shortcuts(),
 		Dirs:         dirs,
 	}, nil
 }
@@ -147,7 +143,7 @@ func CreateDir(parentPath, name string) (Entry, error) {
 		return Entry{}, errors.New("folder name must not contain path separators")
 	}
 
-	cleanParent, err := gitclone.ExpandAndCleanDir(parentPath)
+	cleanParent, err := pathutil.ExpandAndCleanDir(parentPath)
 	if err != nil {
 		return Entry{}, err
 	}

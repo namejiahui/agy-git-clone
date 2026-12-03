@@ -9,6 +9,8 @@ import (
 	"strings"
 )
 
+const windowsDrivesSentinel = "__drives__"
+
 func isDrivesView(rawPath string) bool {
 	return rawPath == windowsDrivesSentinel
 }
@@ -20,7 +22,6 @@ func drivesListResult() ListResult {
 		AtRoot:       true,
 		Selectable:   false,
 		CanCreateDir: false,
-		Shortcuts:    Shortcuts(),
 		Dirs:         windowsDrives(),
 	}
 }

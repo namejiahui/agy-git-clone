@@ -86,6 +86,11 @@ func TestParseRepoName(t *testing.T) {
 			url:     "git@github.com:",
 			wantErr: true,
 		},
+		{
+			name:    "windows drive path",
+			url:     `C:\work\repo`,
+			wantErr: true,
+		},
 	}
 
 	for _, tc := range tests {
@@ -104,26 +109,6 @@ func TestParseRepoName(t *testing.T) {
 				t.Fatalf("ParseRepoName(%q) = %q, want %q", tc.url, got, tc.want)
 			}
 		})
-	}
-}
-
-func TestExpandAndCleanDir(t *testing.T) {
-	home, err := os.UserHomeDir()
-	if err != nil {
-		t.Fatalf("UserHomeDir() error: %v", err)
-	}
-
-	got, err := ExpandAndCleanDir("~/projects/../projects/sub")
-	if err != nil {
-		t.Fatalf("ExpandAndCleanDir() error: %v", err)
-	}
-	want := filepath.Join(home, "projects", "sub")
-	if got != want {
-		t.Fatalf("ExpandAndCleanDir() = %q, want %q", got, want)
-	}
-
-	if _, err := ExpandAndCleanDir("   "); err == nil {
-		t.Fatal("ExpandAndCleanDir() expected error for empty string")
 	}
 }
 

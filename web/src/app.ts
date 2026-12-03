@@ -4,11 +4,7 @@ import {
   applyHostStyleVariables,
 } from '@modelcontextprotocol/ext-apps';
 import { copyToClipboard } from './clipboard';
-import {
-  DirBrowserModal,
-  type DirSelectDetail,
-  type ShortcutsChangeDetail,
-} from './dirModal';
+import { DirBrowserModal, type DirSelectDetail } from './dirModal';
 import { renderChips, requireEl, type ChipItem } from './dom';
 import {
   extractTextContent,
@@ -121,11 +117,6 @@ function showError(message: string): void {
 const app = new App({ name: 'Git Clone', version: '0.1.0' }, {});
 dirModal.app = app;
 
-dirModal.addEventListener('shortcuts-change', (event) => {
-  shortcuts = (event as CustomEvent<ShortcutsChangeDetail>).detail.shortcuts;
-  renderQuickDirs();
-});
-
 dirModal.addEventListener('dir-select', (event) => {
   const { path } = (event as CustomEvent<DirSelectDetail>).detail;
   userEditedParentDir = true;
@@ -202,8 +193,7 @@ formEl.addEventListener('submit', async (event) => {
 
     const data = res.structuredContent as CloneToolData | undefined;
     if (res.isError) {
-      const msg = data?.error || extractTextContent(res) || '未知错误';
-      showError(msg);
+      showError(extractTextContent(res) || '未知错误');
       return;
     }
 

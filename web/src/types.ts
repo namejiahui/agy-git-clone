@@ -13,7 +13,6 @@ export interface CloneToolData {
   success?: boolean;
   path?: string;
   repoName?: string;
-  error?: string;
 }
 
 export interface ListDirsData {
@@ -23,7 +22,6 @@ export interface ListDirsData {
   atRoot: boolean;
   selectable?: boolean;
   canCreateDir?: boolean;
-  shortcuts?: DirEntry[];
   dirs?: DirEntry[];
 }
 

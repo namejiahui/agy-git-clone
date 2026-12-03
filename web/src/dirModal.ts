@@ -50,10 +50,6 @@ export interface DirSelectDetail {
   path: string;
 }
 
-export interface ShortcutsChangeDetail {
-  shortcuts: DirEntry[];
-}
-
 export class DirBrowserModal extends HTMLElement {
   #app?: App;
   #shortcuts: DirEntry[] = [];
@@ -282,16 +278,6 @@ export class DirBrowserModal extends HTMLElement {
       this.#atRoot = Boolean(data.atRoot);
       this.#selectable = data.selectable !== false;
       const canCreateDir = data.canCreateDir !== false;
-
-      if (Array.isArray(data.shortcuts)) {
-        this.#shortcuts = data.shortcuts;
-        this.dispatchEvent(
-          new CustomEvent<ShortcutsChangeDetail>('shortcuts-change', {
-            detail: { shortcuts: data.shortcuts },
-            bubbles: true,
-          }),
-        );
-      }
 
       const displayPath = data.displayPath || this.#currentPath;
       this.#pathEl.textContent = displayPath;

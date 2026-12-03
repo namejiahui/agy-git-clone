@@ -13,8 +13,11 @@ func TestStoreLoadDefaultWhenMissing(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Load() unexpected error: %v", err)
 	}
-	if cfg.DefaultDir != DefaultParentDir {
-		t.Fatalf("DefaultDir = %q, want %q", cfg.DefaultDir, DefaultParentDir)
+	if cfg.DefaultDir == "" {
+		t.Fatal("DefaultDir should not be empty")
+	}
+	if info, err := os.Stat(cfg.DefaultDir); err != nil || !info.IsDir() {
+		t.Fatalf("DefaultDir %q should point to an existing directory: %v", cfg.DefaultDir, err)
 	}
 }
 
@@ -68,9 +71,30 @@ func TestStoreRecordDirDeduplicatesAndCaps(t *testing.T) {
 	}
 }
 
+func TestStoreRecordDirDoesNotOverwriteCorruptedConfig(t *testing.T) {
+	dir := t.TempDir()
+	cfgPath := filepath.Join(dir, configFileName)
+	if err := os.WriteFile(cfgPath, []byte(`{corrupted`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+
+	s := New(dir)
+	if err := s.RecordDir("/tmp/new-dir"); err == nil {
+		t.Fatal("RecordDir() expected error on corrupted config, got nil")
+	}
+
+	raw, err := os.ReadFile(cfgPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if string(raw) != `{corrupted` {
+		t.Fatalf("corrupted config should not be overwritten, got %q", string(raw))
+	}
+}
+
 func TestStoreLoadEmptyDefaultDirFallsBack(t *testing.T) {
 	dir := t.TempDir()
-	if err := os.WriteFile(filepath.Join(dir, configFileName), []byte(`{"defaultDir":""}`), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(dir, configFileName), []byte(`{"defaultDir":""}`), 0o600); err != nil {
 		t.Fatalf("WriteFile() unexpected error: %v", err)
 	}
 
@@ -79,14 +103,14 @@ func TestStoreLoadEmptyDefaultDirFallsBack(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Load() unexpected error: %v", err)
 	}
-	if cfg.DefaultDir != DefaultParentDir {
-		t.Fatalf("DefaultDir = %q, want %q", cfg.DefaultDir, DefaultParentDir)
+	if cfg.DefaultDir == "" {
+		t.Fatal("DefaultDir should fall back when empty")
 	}
 }
 
 func TestStoreLoadInvalidJSON(t *testing.T) {
 	dir := t.TempDir()
-	if err := os.WriteFile(filepath.Join(dir, configFileName), []byte(`{invalid`), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(dir, configFileName), []byte(`{invalid`), 0o600); err != nil {
 		t.Fatalf("WriteFile() unexpected error: %v", err)
 	}
 

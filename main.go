@@ -75,6 +75,12 @@ func newMCPServer(cfgStore *store.Store, runner gitclone.CommandRunner) *mcp.Ser
 		Version: "0.1.0",
 	}, nil)
 
+	registerUIResource(server)
+	registerTools(server, cfgStore, runner)
+	return server
+}
+
+func registerUIResource(server *mcp.Server) {
 	server.AddResource(&mcp.Resource{
 		URI:         appResourceURI,
 		Name:        "Git Clone UI",
@@ -100,7 +106,9 @@ func newMCPServer(cfgStore *store.Store, runner gitclone.CommandRunner) *mcp.Ser
 			},
 		}, nil
 	})
+}
 
+func registerTools(server *mcp.Server, cfgStore *store.Store, runner gitclone.CommandRunner) {
 	mcp.AddTool(server, &mcp.Tool{
 		Name:        "open_git_clone",
 		Title:       "Git Clone",
@@ -162,8 +170,10 @@ func newMCPServer(cfgStore *store.Store, runner gitclone.CommandRunner) *mcp.Ser
 			return nil, gitclone.Result{}, err
 		}
 
-		if err := cfgStore.RecordDir(parentDir); err != nil {
-			log.Printf("warning: failed to persist recent dir %q: %v", parentDir, err)
+		// Record the normalized absolute parent directory to prevent duplicate entries.
+		normalizedParent := filepath.Dir(res.Path)
+		if err := cfgStore.RecordDir(normalizedParent); err != nil {
+			log.Printf("warning: failed to persist recent dir %q: %v", normalizedParent, err)
 		}
 
 		return &mcp.CallToolResult{
@@ -214,8 +224,6 @@ func newMCPServer(cfgStore *store.Store, runner gitclone.CommandRunner) *mcp.Ser
 			},
 		}, entry, nil
 	})
-
-	return server
 }
 
 func main() {
