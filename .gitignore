@@ -1,0 +1,11 @@
+# Build artifacts
+/bin/
+/git-clone-server
+
+# Node dependencies
+web/node_modules/
+
+# OS / Editor
+.DS_Store
+*.swp
+*.swo
