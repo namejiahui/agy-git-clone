@@ -74,6 +74,7 @@ export class DirBrowserModal extends HTMLElement {
   #creating = false;
   #requestSeq = 0;
   #initialized = false;
+  #pointerDownOnBackdrop = false;
 
   set app(value: App | undefined) {
     this.#app = value;
@@ -117,10 +118,15 @@ export class DirBrowserModal extends HTMLElement {
     });
 
     // Click on native ::backdrop (the <dialog> margin area outside .modal-panel) closes the modal.
+    // Guard with pointerdown so dragging text from inside the panel onto the backdrop doesn't close it.
+    this.#dialog.addEventListener('pointerdown', (event) => {
+      this.#pointerDownOnBackdrop = event.target === this.#dialog;
+    });
     this.#dialog.addEventListener('click', (event) => {
-      if (event.target === this.#dialog) {
+      if (this.#pointerDownOnBackdrop && event.target === this.#dialog) {
         this.close();
       }
+      this.#pointerDownOnBackdrop = false;
     });
 
     this.#dialog.addEventListener('close', () => {
