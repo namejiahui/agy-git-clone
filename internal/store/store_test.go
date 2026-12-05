@@ -51,7 +51,7 @@ func TestStoreRecordDirDeduplicatesAndCaps(t *testing.T) {
 		"/tmp/d9", "/tmp/d2",
 	}
 	for _, d := range dirs {
-		if err := s.RecordDir(d); err != nil {
+		if _, err := s.RecordDir(d); err != nil {
 			t.Fatalf("RecordDir(%q) error: %v", d, err)
 		}
 	}
@@ -79,7 +79,7 @@ func TestStoreRecordDirDoesNotOverwriteCorruptedConfig(t *testing.T) {
 	}
 
 	s := New(dir)
-	if err := s.RecordDir("/tmp/new-dir"); err == nil {
+	if _, err := s.RecordDir("/tmp/new-dir"); err == nil {
 		t.Fatal("RecordDir() expected error on corrupted config, got nil")
 	}
 

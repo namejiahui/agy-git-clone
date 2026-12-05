@@ -8,19 +8,14 @@ import (
 	"path/filepath"
 	"strings"
 	"sync"
+
+	"github.com/bril/antigravity-git-clone/internal/pathutil"
 )
 
 const (
 	configFileName = "config.json"
 	maxRecentDirs  = 8
 )
-
-var commonProjectDirs = []string{
-	"projects", "Projects",
-	"workspace", "workspaces",
-	"code", "Code",
-	"src", "dev", "repos",
-}
 
 // Config stores persisted user preferences for the Git Clone plugin.
 type Config struct {
@@ -41,18 +36,11 @@ func New(dataDir string) *Store {
 	}
 }
 
-// ResolveDefaultParentDir returns the first existing common project folder under
-// the user's home directory, falling back to the home directory itself.
+// ResolveDefaultParentDir returns the user's home directory, falling back to ".".
 func ResolveDefaultParentDir() string {
 	home, err := os.UserHomeDir()
 	if err != nil || home == "" {
 		return "."
-	}
-	for _, name := range commonProjectDirs {
-		candidate := filepath.Join(home, name)
-		if info, err := os.Stat(candidate); err == nil && info.IsDir() {
-			return candidate
-		}
 	}
 	return home
 }
@@ -71,11 +59,15 @@ func (s *Store) Save(cfg Config) error {
 	return s.saveLocked(cfg)
 }
 
-// RecordDir updates DefaultDir and prepends dir to RecentDirs (deduplicated, capped).
-func (s *Store) RecordDir(dir string) error {
-	trimmed := strings.TrimSpace(dir)
-	if trimmed == "" {
-		return nil
+// RecordDir updates DefaultDir and prepends dir to RecentDirs (normalized, deduplicated, capped).
+func (s *Store) RecordDir(dir string) (Config, error) {
+	if strings.TrimSpace(dir) == "" {
+		return s.Load()
+	}
+
+	normalized, err := pathutil.ExpandAndCleanDir(dir)
+	if err != nil {
+		return Config{}, err
 	}
 
 	s.mu.Lock()
@@ -83,14 +75,14 @@ func (s *Store) RecordDir(dir string) error {
 
 	cfg, err := s.loadLocked()
 	if err != nil {
-		return err
+		return Config{}, err
 	}
-	cfg.DefaultDir = trimmed
+	cfg.DefaultDir = normalized
 
 	recent := make([]string, 0, maxRecentDirs)
-	recent = append(recent, trimmed)
+	recent = append(recent, normalized)
 	for _, existing := range cfg.RecentDirs {
-		if existing == "" || samePath(existing, trimmed) {
+		if existing == "" || existing == normalized {
 			continue
 		}
 		recent = append(recent, existing)
@@ -99,7 +91,10 @@ func (s *Store) RecordDir(dir string) error {
 		}
 	}
 	cfg.RecentDirs = recent
-	return s.saveLocked(cfg)
+	if err := s.saveLocked(cfg); err != nil {
+		return Config{}, err
+	}
+	return cfg, nil
 }
 
 func (s *Store) loadLocked() (Config, error) {

@@ -41,6 +41,14 @@ type cloneRepoInput struct {
 	ParentDir string `json:"parentDir,omitempty" jsonschema:"Optional target parent directory"`
 }
 
+type cloneRepoOutput struct {
+	Success    bool     `json:"success"`
+	Path       string   `json:"path"`
+	RepoName   string   `json:"repoName"`
+	ParentDir  string   `json:"parentDir"`
+	RecentDirs []string `json:"recentDirs,omitempty"`
+}
+
 type listDirsInput struct {
 	Path          string `json:"path,omitempty" jsonschema:"Directory path to inspect"`
 	IncludeHidden bool   `json:"includeHidden,omitempty" jsonschema:"Whether to include hidden directories"`
@@ -152,12 +160,12 @@ func registerTools(server *mcp.Server, cfgStore *store.Store, runner gitclone.Co
 				"visibility": []string{"app"},
 			},
 		},
-	}, func(ctx context.Context, _ *mcp.CallToolRequest, in cloneRepoInput) (*mcp.CallToolResult, gitclone.Result, error) {
+	}, func(ctx context.Context, _ *mcp.CallToolRequest, in cloneRepoInput) (*mcp.CallToolResult, cloneRepoOutput, error) {
 		parentDir := strings.TrimSpace(in.ParentDir)
 		if parentDir == "" {
 			cfg, err := cfgStore.Load()
 			if err != nil {
-				return nil, gitclone.Result{}, fmt.Errorf("load config: %w", err)
+				return nil, cloneRepoOutput{}, fmt.Errorf("load config: %w", err)
 			}
 			parentDir = cfg.DefaultDir
 		}
@@ -167,20 +175,29 @@ func registerTools(server *mcp.Server, cfgStore *store.Store, runner gitclone.Co
 
 		res, err := gitclone.CloneWithRunner(cloneCtx, in.URL, parentDir, runner)
 		if err != nil {
-			return nil, gitclone.Result{}, err
+			return nil, cloneRepoOutput{}, err
 		}
 
-		// Record the normalized absolute parent directory to prevent duplicate entries.
 		normalizedParent := filepath.Dir(res.Path)
-		if err := cfgStore.RecordDir(normalizedParent); err != nil {
+		var recentDirs []string
+		if cfg, err := cfgStore.RecordDir(normalizedParent); err != nil {
 			log.Printf("warning: failed to persist recent dir %q: %v", normalizedParent, err)
+		} else {
+			recentDirs = cfg.RecentDirs
 		}
 
+		out := cloneRepoOutput{
+			Success:    res.Success,
+			Path:       res.Path,
+			RepoName:   res.RepoName,
+			ParentDir:  normalizedParent,
+			RecentDirs: recentDirs,
+		}
 		return &mcp.CallToolResult{
 			Content: []mcp.Content{
 				&mcp.TextContent{Text: fmt.Sprintf("Cloned %s into %s", res.RepoName, res.Path)},
 			},
-		}, res, nil
+		}, out, nil
 	})
 
 	mcp.AddTool(server, &mcp.Tool{
