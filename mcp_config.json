@@ -3,10 +3,8 @@
     "git-clone": {
       "command": "sh",
       "args": [
-        "-c",
-        "exec \"$1\" --data_dir=\"$2\"",
-        "--",
-        "${PLUGIN_ROOT}/bin/git-clone-server",
+        "${PLUGIN_ROOT}/scripts/start.sh",
+        "${PLUGIN_ROOT}",
         "${PLUGIN_DATA}"
       ]
     }
