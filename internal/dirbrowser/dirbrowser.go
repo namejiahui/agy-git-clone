@@ -29,53 +29,22 @@ type ListResult struct {
 	Dirs         []Entry `json:"dirs"`
 }
 
-// Shortcuts returns common existing directories under the user's home directory.
+// Shortcuts returns the user's home directory when available.
 func Shortcuts() []Entry {
 	home, err := os.UserHomeDir()
 	if err != nil || home == "" {
 		return nil
 	}
-
-	var shortcuts []Entry
-	seen := make(map[string]bool)
-	addIfExists := func(label, candidate string) {
-		info, err := os.Stat(candidate)
-		if err != nil || !info.IsDir() {
-			return
-		}
-		key := platformPathKey(candidate)
-		if seen[key] {
-			return
-		}
-		seen[key] = true
-		shortcuts = append(shortcuts, Entry{Name: label, Path: candidate})
+	info, err := os.Stat(home)
+	if err != nil || !info.IsDir() {
+		return nil
 	}
-
-	addIfExists("Home (~)", home)
-
-	commonNames := []string{
-		"projects", "Projects",
-		"workspace", "workspaces",
-		"code", "Code",
-		"src", "dev", "repos",
-		"Desktop", "Documents",
-	}
-	for _, name := range commonNames {
-		addIfExists(name, filepath.Join(home, name))
-	}
-
-	platformShortcuts(addIfExists)
-	return shortcuts
+	return []Entry{{Name: "Home (~)", Path: home}}
 }
 
 // List enumerates subdirectories inside rawPath (or the user's home directory when empty).
 func List(rawPath string, includeHidden bool) (ListResult, error) {
-	trimmed := strings.TrimSpace(rawPath)
-	if isDrivesView(trimmed) {
-		return drivesListResult(), nil
-	}
-
-	target := trimmed
+	target := strings.TrimSpace(rawPath)
 	if target == "" {
 		home, err := os.UserHomeDir()
 		if err != nil || home == "" {
@@ -122,7 +91,11 @@ func List(rawPath string, includeHidden bool) (ListResult, error) {
 		return strings.ToLower(dirs[i].Name) < strings.ToLower(dirs[j].Name)
 	})
 
-	parentPath, atRoot := resolveParent(cleanPath)
+	parentPath := filepath.Dir(cleanPath)
+	atRoot := parentPath == cleanPath
+	if atRoot {
+		parentPath = ""
+	}
 	return ListResult{
 		CurrentPath:  cleanPath,
 		ParentPath:   parentPath,
