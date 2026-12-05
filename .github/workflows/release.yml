@@ -37,16 +37,31 @@ jobs:
       - name: Run Go tests
         run: go test -race ./...
 
-      - name: Cross-compile server binaries
+      - name: Cross-compile server binaries and package plugin archives
         run: |
           mkdir -p dist
-          CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -ldflags="-s -w" -o dist/git-clone-server-linux-amd64 .
-          CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -ldflags="-s -w" -o dist/git-clone-server-linux-arm64 .
-          CGO_ENABLED=0 GOOS=darwin GOARCH=amd64 go build -ldflags="-s -w" -o dist/git-clone-server-darwin-amd64 .
-          CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 go build -ldflags="-s -w" -o dist/git-clone-server-darwin-arm64 .
+          for target in linux/amd64 linux/arm64 darwin/amd64 darwin/arm64; do
+            os="${target%/*}"
+            arch="${target#*/}"
+            bin="dist/git-clone-server-${os}-${arch}"
+            CGO_ENABLED=0 GOOS="$os" GOARCH="$arch" go build -ldflags="-s -w" -o "$bin" .
+
+            stage="dist/stage-${os}-${arch}"
+            mkdir -p "$stage/bin" "$stage/assets" "$stage/scripts"
+            cp plugin.json mcp_config.json "$stage/"
+            cp assets/logo.svg "$stage/assets/"
+            cp scripts/start.sh "$stage/scripts/"
+            chmod +x "$stage/scripts/start.sh"
+            cp "$bin" "$stage/bin/git-clone-server"
+            chmod +x "$stage/bin/git-clone-server"
+            tar -czf "dist/git-clone-${os}-${arch}.tar.gz" -C "$stage" .
+            rm -rf "$stage"
+          done
 
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v3
         with:
-          files: dist/git-clone-server-*
+          files: |
+            dist/git-clone-server-*
+            dist/git-clone-*.tar.gz
           generate_release_notes: true
