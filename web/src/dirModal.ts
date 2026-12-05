@@ -35,6 +35,17 @@ template.innerHTML = `
         <button type="button" class="btn-secondary btn-sm" data-role="new-cancel">取消</button>
       </form>
 
+      <div class="dir-filter-bar">
+        <input
+          type="search"
+          autocomplete="off"
+          spellcheck="false"
+          placeholder="过滤当前目录..."
+          aria-label="过滤当前目录"
+          data-role="filter"
+        />
+      </div>
+
       <div class="modal-error" data-role="error" hidden></div>
       <div class="dir-list" data-role="list" aria-label="子目录列表"></div>
 
@@ -63,12 +74,14 @@ export class DirBrowserModal extends HTMLElement {
   #newForm!: HTMLFormElement;
   #newInput!: HTMLInputElement;
   #newSubmitBtn!: HTMLButtonElement;
+  #filterInput!: HTMLInputElement;
   #errorEl!: HTMLDivElement;
   #listEl!: HTMLDivElement;
   #selectBtn!: HTMLButtonElement;
 
   #currentPath = '';
   #parentPath = '';
+  #dirs: DirEntry[] = [];
   #atRoot = false;
   #selectable = true;
   #creating = false;
@@ -106,6 +119,7 @@ export class DirBrowserModal extends HTMLElement {
     this.#newForm = requireEl<HTMLFormElement>(this, '[data-role="new-form"]');
     this.#newInput = requireEl<HTMLInputElement>(this, '[data-role="new-input"]');
     this.#newSubmitBtn = requireEl<HTMLButtonElement>(this, '[data-role="new-submit"]');
+    this.#filterInput = requireEl<HTMLInputElement>(this, '[data-role="filter"]');
     this.#errorEl = requireEl<HTMLDivElement>(this, '[data-role="error"]');
     this.#listEl = requireEl<HTMLDivElement>(this, '[data-role="list"]');
     this.#selectBtn = requireEl<HTMLButtonElement>(this, '[data-role="select"]');
@@ -144,6 +158,10 @@ export class DirBrowserModal extends HTMLElement {
       void this.#loadDirectory(this.#currentPath);
     });
 
+    this.#filterInput.addEventListener('input', () => {
+      this.#renderDirList();
+    });
+
     this.#newToggleBtn.addEventListener('click', () => {
       this.#newForm.hidden = !this.#newForm.hidden;
       if (!this.#newForm.hidden) {
@@ -172,6 +190,7 @@ export class DirBrowserModal extends HTMLElement {
   open(initialPath: string): void {
     this.#newForm.hidden = true;
     this.#newInput.value = '';
+    this.#filterInput.value = '';
     if (!this.#dialog.open) {
       this.#dialog.showModal();
     }
@@ -204,17 +223,22 @@ export class DirBrowserModal extends HTMLElement {
     });
   }
 
-  #renderDirList(dirs: DirEntry[]): void {
+  #renderDirList(): void {
     this.#listEl.replaceChildren();
-    if (dirs.length === 0) {
+    const query = this.#filterInput.value.trim().toLowerCase();
+    const filtered = query
+      ? this.#dirs.filter((dir) => dir.name.toLowerCase().includes(query))
+      : this.#dirs;
+
+    if (filtered.length === 0) {
       const empty = document.createElement('div');
       empty.className = 'dir-empty';
-      empty.textContent = '当前目录下没有子文件夹';
+      empty.textContent = this.#dirs.length === 0 ? '当前目录下没有子文件夹' : '没有匹配的文件夹';
       this.#listEl.appendChild(empty);
       return;
     }
 
-    for (const dir of dirs) {
+    for (const dir of filtered) {
       const row = document.createElement('button');
       row.type = 'button';
       row.className = 'dir-item';
@@ -245,6 +269,8 @@ export class DirBrowserModal extends HTMLElement {
     if (!this.#app) return;
     const seq = ++this.#requestSeq;
     this.#showError('');
+    this.#filterInput.value = '';
+    this.#dirs = [];
     this.#listEl.replaceChildren();
 
     const loading = document.createElement('div');
@@ -268,14 +294,14 @@ export class DirBrowserModal extends HTMLElement {
           return;
         }
         this.#showError(extractTextContent(res) || '无法读取该目录');
-        this.#renderDirList([]);
+        this.#renderDirList();
         return;
       }
 
       const data = res.structuredContent as ListDirsData | undefined;
       if (!data) {
         this.#showError('服务端未返回目录数据');
-        this.#renderDirList([]);
+        this.#renderDirList();
         return;
       }
 
@@ -293,12 +319,13 @@ export class DirBrowserModal extends HTMLElement {
       this.#selectBtn.disabled = !this.#selectable || !this.#currentPath;
 
       this.#renderShortcuts();
-      this.#renderDirList(Array.isArray(data.dirs) ? data.dirs : []);
+      this.#dirs = Array.isArray(data.dirs) ? data.dirs : [];
+      this.#renderDirList();
     } catch (err) {
       if (seq !== this.#requestSeq || !this.#dialog.open) return;
       const message = err instanceof Error ? err.message : String(err);
       this.#showError(message || '读取目录失败');
-      this.#renderDirList([]);
+      this.#renderDirList();
     }
   }
 
