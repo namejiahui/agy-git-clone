@@ -1,12 +1,13 @@
 package dirbrowser
 
 import (
+	"cmp"
 	"errors"
 	"fmt"
 	"io/fs"
 	"os"
 	"path/filepath"
-	"sort"
+	"slices"
 	"strings"
 
 	"github.com/bril/antigravity-git-clone/internal/pathutil"
@@ -87,8 +88,8 @@ func List(rawPath string, includeHidden bool) (ListResult, error) {
 		})
 	}
 
-	sort.Slice(dirs, func(i, j int) bool {
-		return strings.ToLower(dirs[i].Name) < strings.ToLower(dirs[j].Name)
+	slices.SortFunc(dirs, func(a, b Entry) int {
+		return cmp.Compare(strings.ToLower(a.Name), strings.ToLower(b.Name))
 	})
 
 	parentPath := filepath.Dir(cleanPath)

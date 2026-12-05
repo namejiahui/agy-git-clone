@@ -58,18 +58,15 @@ func ParseRepoName(rawURL string) (string, error) {
 		rawPath = parsed.Path
 	} else {
 		// SCP-like syntax: [user@]host:path/to/repo.git
-		colonIdx := strings.Index(u, ":")
-		if colonIdx <= 0 {
+		hostPart, afterColon, ok := strings.Cut(u, ":")
+		if !ok || hostPart == "" {
 			return "", errors.New("invalid git URL: expected https://, http://, ssh://, git://, or git@host:path")
 		}
-		hostPart := u[:colonIdx]
-		rawPath = u[colonIdx+1:]
+		rawPath = afterColon
 		if len(hostPart) <= 1 || strings.ContainsAny(hostPart, "/\\") || rawPath == "" || strings.Contains(rawPath, "\\") {
 			return "", errors.New("invalid SCP-like git URL")
 		}
-		if atIdx := strings.Index(hostPart, "@"); atIdx >= 0 {
-			user := hostPart[:atIdx]
-			host := hostPart[atIdx+1:]
+		if user, host, hasAt := strings.Cut(hostPart, "@"); hasAt {
 			if user == "" || host == "" {
 				return "", errors.New("invalid SCP-like git URL: missing user or host")
 			}
