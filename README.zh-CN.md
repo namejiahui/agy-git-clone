@@ -30,8 +30,9 @@ agy plugin install https://github.com/namejiahui/agy-git-clone
 
 ### 方式二：从 Releases 手动下载安装
 
-1. 前往 [Releases](https://github.com/namejiahui/agy-git-clone/releases) 下载对应平台的压缩包并解压到 `~/.gemini/config/plugins/git-clone`。
-2. 在 Antigravity 的插件管理（Customizations / Plugins）中启用 **Git Clone**。
+1. 前往 [Releases](https://github.com/namejiahui/agy-git-clone/releases) 下载对应平台的 **`.tar.gz` 压缩包**（文件名格式为 `git-clone-<os>-<arch>.tar.gz`，例如 `git-clone-linux-amd64.tar.gz` 或 `git-clone-darwin-arm64.tar.gz`；**不要**下载单独的 `git-clone-server-*` 二进制文件，那是给方式一自动拉取用的）。
+2. 将压缩包解压到 `~/.gemini/config/plugins/git-clone`。
+3. 在 Antigravity 的插件管理（Customizations / Plugins）中启用 **Git Clone**。
 
 ## 开源协议
 

@@ -30,8 +30,9 @@ Then enable **Git Clone** in Antigravity's Plugins / Customizations manager (the
 
 ### Option 2: Manual Install from Releases
 
-1. Download the release archive for your platform from [Releases](https://github.com/namejiahui/agy-git-clone/releases) and extract it to `~/.gemini/config/plugins/git-clone`.
-2. Enable **Git Clone** in Antigravity's Plugins / Customizations manager.
+1. Go to [Releases](https://github.com/namejiahui/agy-git-clone/releases) and download the **`.tar.gz` archive** for your platform (`git-clone-<os>-<arch>.tar.gz`, e.g., `git-clone-linux-amd64.tar.gz` or `git-clone-darwin-arm64.tar.gz` — **not** the standalone `git-clone-server-*` binary, which is only for Option 1's auto-download).
+2. Extract it to `~/.gemini/config/plugins/git-clone`.
+3. Enable **Git Clone** in Antigravity's Plugins / Customizations manager.
 
 ## License
 
