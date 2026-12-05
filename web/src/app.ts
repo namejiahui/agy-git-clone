@@ -14,9 +14,6 @@ import {
   type OpenToolData,
 } from './types';
 
-const MAX_RECENT_CHIPS = 4;
-const MAX_TOTAL_CHIPS = 7;
-const MAX_RECENT_DIRS = 8;
 const COPY_FEEDBACK_MS = 1800;
 
 const formEl = requireEl<HTMLFormElement>(document, '#clone-form');
@@ -59,14 +56,12 @@ function renderQuickDirs(): void {
     if (!dir || seen.has(dir)) continue;
     seen.add(dir);
     items.push({ label: `最近: ${formatDirChipLabel(dir)}`, path: dir });
-    if (items.length >= MAX_RECENT_CHIPS) break;
   }
 
   for (const sc of shortcuts) {
     if (!sc.path || seen.has(sc.path)) continue;
     seen.add(sc.path);
     items.push({ label: sc.name, path: sc.path });
-    if (items.length >= MAX_TOTAL_CHIPS) break;
   }
 
   renderChips(quickDirsEl, items, parentDirInput.value.trim(), (selectedPath) => {
@@ -199,7 +194,15 @@ formEl.addEventListener('submit', async (event) => {
     }
 
     if (data?.path) {
-      recentDirs = [parentDir, ...recentDirs.filter((d) => d !== parentDir)].slice(0, MAX_RECENT_DIRS);
+      if (data.parentDir) {
+        parentDirInput.value = data.parentDir;
+      }
+      if (Array.isArray(data.recentDirs)) {
+        recentDirs = data.recentDirs;
+      } else {
+        const canonicalParent = data.parentDir || parentDir;
+        recentDirs = [canonicalParent, ...recentDirs.filter((d) => d !== canonicalParent)];
+      }
       renderQuickDirs();
       showSuccess(data.path, data.repoName || 'repository');
     } else {

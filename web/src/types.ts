@@ -13,6 +13,8 @@ export interface CloneToolData {
   success?: boolean;
   path?: string;
   repoName?: string;
+  parentDir?: string;
+  recentDirs?: string[];
 }
 
 export interface ListDirsData {
