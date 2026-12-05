@@ -7,6 +7,7 @@ import { copyToClipboard } from './clipboard';
 import './dirModal';
 import type { DirBrowserModal, DirSelectDetail } from './dirModal';
 import { renderChips, requireEl, type ChipItem } from './dom';
+import { applyTranslations, t } from './i18n';
 import {
   extractTextContent,
   type CloneToolData,
@@ -55,7 +56,7 @@ function renderQuickDirs(): void {
   for (const dir of recentDirs) {
     if (!dir || seen.has(dir)) continue;
     seen.add(dir);
-    items.push({ label: `最近: ${formatDirChipLabel(dir)}`, path: dir });
+    items.push({ label: `${t.recentChipPrefix}${formatDirChipLabel(dir)}`, path: dir });
   }
 
   for (const sc of shortcuts) {
@@ -77,7 +78,7 @@ function setLoading(loading: boolean): void {
   parentDirInput.disabled = loading;
   browseBtn.disabled = loading;
   btnSpinner.hidden = !loading;
-  btnText.textContent = loading ? '正在克隆...' : '开始克隆';
+  btnText.textContent = loading ? t.cloneBtnLoading : t.cloneBtnIdle;
 }
 
 function clearCopyTimer(): void {
@@ -91,10 +92,10 @@ function showSuccess(path: string, repoName: string): void {
   clearCopyTimer();
   lastClonedPath = path;
   resultBox.className = 'result result--success';
-  resultHeader.textContent = `克隆成功：${repoName}`;
-  resultBody.textContent = '仓库已克隆到本地目录：';
+  resultHeader.textContent = t.cloneSuccessHeader(repoName);
+  resultBody.textContent = t.cloneSuccessBody;
   clonedPathEl.textContent = path;
-  copyBtn.textContent = '复制路径';
+  copyBtn.textContent = t.copyPath;
   resultActions.hidden = false;
   resultHint.hidden = false;
   resultBox.hidden = false;
@@ -103,7 +104,7 @@ function showSuccess(path: string, repoName: string): void {
 function showError(message: string): void {
   lastClonedPath = '';
   resultBox.className = 'result result--error';
-  resultHeader.textContent = '克隆失败';
+  resultHeader.textContent = t.cloneFailedHeader;
   resultBody.textContent = message;
   resultActions.hidden = true;
   resultHint.hidden = true;
@@ -154,10 +155,10 @@ browseBtn.addEventListener('click', () => {
 copyBtn.addEventListener('click', async () => {
   if (!lastClonedPath) return;
   const ok = await copyToClipboard(lastClonedPath);
-  copyBtn.textContent = ok ? '已复制' : '复制失败';
+  copyBtn.textContent = ok ? t.copied : t.copyFailed;
   clearCopyTimer();
   copyTimer = window.setTimeout(() => {
-    copyBtn.textContent = '复制路径';
+    copyBtn.textContent = t.copyPath;
     copyTimer = undefined;
   }, COPY_FEEDBACK_MS);
 });
@@ -168,12 +169,12 @@ formEl.addEventListener('submit', async (event) => {
   const parentDir = parentDirInput.value.trim();
 
   if (!url) {
-    showError('请输入 Git 仓库地址。');
+    showError(t.errMissingUrl);
     urlInput.focus();
     return;
   }
   if (!parentDir) {
-    showError('请选择或输入目标父目录。');
+    showError(t.errMissingParentDir);
     parentDirInput.focus();
     return;
   }
@@ -189,7 +190,7 @@ formEl.addEventListener('submit', async (event) => {
 
     const data = res.structuredContent as CloneToolData | undefined;
     if (res.isError) {
-      showError(extractTextContent(res) || '未知错误');
+      showError(extractTextContent(res) || t.errUnknown);
       return;
     }
 
@@ -206,17 +207,18 @@ formEl.addEventListener('submit', async (event) => {
       renderQuickDirs();
       showSuccess(data.path, data.repoName || 'repository');
     } else {
-      showError(extractTextContent(res) || '服务端未返回克隆路径');
+      showError(extractTextContent(res) || t.errNoClonePath);
     }
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
-    showError(message || '调用服务端工具失败');
+    showError(message || t.errToolCall);
   } finally {
     setLoading(false);
   }
 });
 
 async function init(): Promise<void> {
+  applyTranslations(document);
   try {
     await app.connect();
     const ctx = app.getHostContext();
@@ -224,7 +226,7 @@ async function init(): Promise<void> {
     if (ctx?.styles?.variables) applyHostStyleVariables(ctx.styles.variables);
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
-    showError(`无法连接到 Antigravity 宿主：${message || '未知错误'}`);
+    showError(t.errHostConnect(message || t.errUnknown));
   }
 }
 

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -21,27 +21,28 @@
             </span>
             <div>
               <h1 id="app-title">Git Clone</h1>
-              <p class="subtitle">输入仓库地址，点选或浏览目标父目录即可克隆</p>
+              <p class="subtitle" data-i18n="subtitle">Enter a repository URL and choose a target parent directory to clone.</p>
             </div>
           </div>
         </header>
 
         <form id="clone-form" class="form" novalidate>
           <div class="field">
-            <label for="git-url">Git 仓库地址</label>
+            <label for="git-url" data-i18n="gitUrlLabel">Git Repository URL</label>
             <input
               id="git-url"
               name="url"
               type="text"
               autocomplete="off"
               spellcheck="false"
-              placeholder="https://github.com/owner/repo.git 或 git@github.com:owner/repo.git"
+              data-i18n-placeholder="gitUrlPlaceholder"
+              placeholder="https://github.com/owner/repo.git or git@github.com:owner/repo.git"
               required
             />
           </div>
 
           <div class="field">
-            <label for="parent-dir">目标父目录</label>
+            <label for="parent-dir" data-i18n="parentDirLabel">Target Parent Directory</label>
             <div class="input-with-btn">
               <input
                 id="parent-dir"
@@ -49,18 +50,19 @@
                 type="text"
                 autocomplete="off"
                 spellcheck="false"
-                placeholder="选择或输入目标父目录"
+                data-i18n-placeholder="parentDirPlaceholder"
+                placeholder="Choose or enter target parent directory"
                 required
               />
-              <button id="browse-btn" type="button" class="btn-secondary">浏览…</button>
+              <button id="browse-btn" type="button" class="btn-secondary" data-i18n="browseBtn">Browse…</button>
             </div>
-            <div id="quick-dirs" class="quick-dirs" hidden aria-label="常用与最近目录"></div>
+            <div id="quick-dirs" class="quick-dirs" hidden data-i18n-aria="quickDirsAria" aria-label="Common and recent directories"></div>
           </div>
 
           <div class="actions">
             <button id="clone-btn" type="submit" class="btn-primary">
               <span id="btn-spinner" class="spinner" hidden aria-hidden="true"></span>
-              <span id="btn-text">开始克隆</span>
+              <span id="btn-text" data-i18n="cloneBtnIdle">Clone</span>
             </button>
           </div>
         </form>
@@ -70,10 +72,10 @@
           <div id="result-body" class="result-body"></div>
           <div id="result-actions" class="result-actions" hidden>
             <code id="cloned-path" class="cloned-path"></code>
-            <button id="copy-btn" type="button" class="btn-secondary">复制路径</button>
+            <button id="copy-btn" type="button" class="btn-secondary" data-i18n="copyPath">Copy Path</button>
           </div>
           <p id="result-hint" class="result-hint" hidden>
-            可直接切到左侧 <strong>Projects</strong> 面板打开该目录。
+            <span data-i18n="resultHintPrefix">Open it from the </span><strong>Projects</strong><span data-i18n="resultHintSuffix"> panel on the left.</span>
           </p>
         </div>
       </section>

@@ -1,5 +1,6 @@
 import type { App } from '@modelcontextprotocol/ext-apps';
 import { renderChips, requireEl } from './dom';
+import { applyTranslations, t } from './i18n';
 import { extractTextContent, type DirEntry, type ListDirsData } from './types';
 
 const template = document.createElement('template');
@@ -7,20 +8,20 @@ template.innerHTML = `
   <dialog class="dir-dialog" aria-labelledby="dir-modal-title">
     <div class="modal-panel">
       <header class="modal-header">
-        <h2 id="dir-modal-title">选择目标父目录</h2>
-        <button type="button" class="icon-btn" data-role="close" aria-label="关闭">✕</button>
+        <h2 id="dir-modal-title" data-i18n="modalTitle">Select Target Parent Directory</h2>
+        <button type="button" class="icon-btn" data-role="close" data-i18n-aria="modalCloseAria" aria-label="Close">✕</button>
       </header>
 
       <div class="modal-shortcuts" data-role="shortcuts" hidden></div>
 
       <div class="modal-toolbar">
-        <button type="button" class="btn-secondary btn-sm" data-role="up">上一级</button>
+        <button type="button" class="btn-secondary btn-sm" data-role="up" data-i18n="modalUp">Up</button>
         <code class="modal-path" data-role="path" title=""></code>
         <label class="toggle-hidden">
           <input type="checkbox" data-role="hidden-cb" />
-          <span>隐藏目录</span>
+          <span data-i18n="modalHidden">Hidden</span>
         </label>
-        <button type="button" class="btn-secondary btn-sm" data-role="new-toggle">+ 新建</button>
+        <button type="button" class="btn-secondary btn-sm" data-role="new-toggle" data-i18n="modalNewToggle">+ New</button>
       </div>
 
       <form class="new-folder-bar" data-role="new-form" hidden>
@@ -28,11 +29,12 @@ template.innerHTML = `
           type="text"
           autocomplete="off"
           spellcheck="false"
-          placeholder="输入新文件夹名称"
+          data-i18n-placeholder="modalNewPlaceholder"
+          placeholder="Enter new folder name"
           data-role="new-input"
         />
-        <button type="submit" class="btn-primary btn-sm" data-role="new-submit">创建</button>
-        <button type="button" class="btn-secondary btn-sm" data-role="new-cancel">取消</button>
+        <button type="submit" class="btn-primary btn-sm" data-role="new-submit" data-i18n="modalNewSubmit">Create</button>
+        <button type="button" class="btn-secondary btn-sm" data-role="new-cancel" data-i18n="modalCancel">Cancel</button>
       </form>
 
       <div class="dir-filter-bar">
@@ -40,18 +42,20 @@ template.innerHTML = `
           type="search"
           autocomplete="off"
           spellcheck="false"
-          placeholder="过滤当前目录..."
-          aria-label="过滤当前目录"
+          data-i18n-placeholder="modalFilterPlaceholder"
+          data-i18n-aria="modalFilterAria"
+          placeholder="Filter current directory..."
+          aria-label="Filter current directory"
           data-role="filter"
         />
       </div>
 
       <div class="modal-error" data-role="error" hidden></div>
-      <div class="dir-list" data-role="list" aria-label="子目录列表"></div>
+      <div class="dir-list" data-role="list" data-i18n-aria="modalListAria" aria-label="Subdirectories"></div>
 
       <footer class="modal-footer">
-        <button type="button" class="btn-secondary" data-role="cancel">取消</button>
-        <button type="button" class="btn-primary" data-role="select">选择当前目录</button>
+        <button type="button" class="btn-secondary" data-role="cancel" data-i18n="modalCancel">Cancel</button>
+        <button type="button" class="btn-primary" data-role="select" data-i18n="modalSelect">Select Current Directory</button>
       </footer>
     </div>
   </dialog>
@@ -109,6 +113,7 @@ export class DirBrowserModal extends HTMLElement {
     this.#initialized = true;
 
     this.appendChild(template.content.cloneNode(true));
+    applyTranslations(this);
 
     this.#dialog = requireEl<HTMLDialogElement>(this, 'dialog');
     this.#shortcutsEl = requireEl<HTMLDivElement>(this, '[data-role="shortcuts"]');
@@ -233,7 +238,7 @@ export class DirBrowserModal extends HTMLElement {
     if (filtered.length === 0) {
       const empty = document.createElement('div');
       empty.className = 'dir-empty';
-      empty.textContent = this.#dirs.length === 0 ? '当前目录下没有子文件夹' : '没有匹配的文件夹';
+      empty.textContent = this.#dirs.length === 0 ? t.modalEmptyDirs : t.modalNoMatch;
       this.#listEl.appendChild(empty);
       return;
     }
@@ -275,7 +280,7 @@ export class DirBrowserModal extends HTMLElement {
 
     const loading = document.createElement('div');
     loading.className = 'dir-empty';
-    loading.textContent = '正在读取目录...';
+    loading.textContent = t.modalLoading;
     this.#listEl.appendChild(loading);
 
     try {
@@ -293,14 +298,14 @@ export class DirBrowserModal extends HTMLElement {
           await this.#loadDirectory('', false);
           return;
         }
-        this.#showError(extractTextContent(res) || '无法读取该目录');
+        this.#showError(extractTextContent(res) || t.modalErrList);
         this.#renderDirList();
         return;
       }
 
       const data = res.structuredContent as ListDirsData | undefined;
       if (!data) {
-        this.#showError('服务端未返回目录数据');
+        this.#showError(t.modalErrNoData);
         this.#renderDirList();
         return;
       }
@@ -324,7 +329,7 @@ export class DirBrowserModal extends HTMLElement {
     } catch (err) {
       if (seq !== this.#requestSeq || !this.#dialog.open) return;
       const message = err instanceof Error ? err.message : String(err);
-      this.#showError(message || '读取目录失败');
+      this.#showError(message || t.modalErrRead);
       this.#renderDirList();
     }
   }
@@ -339,7 +344,7 @@ export class DirBrowserModal extends HTMLElement {
     if (!this.#app || this.#creating) return;
     const folderName = this.#newInput.value.trim();
     if (!folderName) {
-      this.#showError('请输入新文件夹名称');
+      this.#showError(t.modalErrEmptyName);
       this.#newInput.focus();
       return;
     }
@@ -357,7 +362,7 @@ export class DirBrowserModal extends HTMLElement {
       if (!this.#dialog.open) return;
 
       if (res.isError) {
-        this.#showError(extractTextContent(res) || '创建文件夹失败');
+        this.#showError(extractTextContent(res) || t.modalErrCreate);
         return;
       }
 
@@ -368,7 +373,7 @@ export class DirBrowserModal extends HTMLElement {
     } catch (err) {
       if (!this.#dialog.open) return;
       const message = err instanceof Error ? err.message : String(err);
-      this.#showError(message || '创建文件夹失败');
+      this.#showError(message || t.modalErrCreate);
     } finally {
       this.#setCreating(false);
     }
