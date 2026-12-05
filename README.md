@@ -4,6 +4,8 @@ English | [中文](README.zh-CN.md)
 
 An [Antigravity](https://antigravity.google/) MCP App plugin for cloning remote Git repositories into a local directory via an interactive UI.
 
+![Git Clone Demo](assets/demo.gif)
+
 ## Why This Exists
 
 While using the Antigravity App, I come across open-source repositories I want to clone locally to read or build on, and I originally hoped to create a new local project directly from a remote Git URL. Since Antigravity App does not currently support creating a project straight from a remote repository, I built this plugin to bridge that part of the workflow.

@@ -4,6 +4,8 @@
 
 一个用于 [Antigravity](https://antigravity.google/) 的 MCP App 插件，提供交互式界面将远程 Git 仓库克隆到本地目录。
 
+![Git Clone 演示](assets/demo.gif)
+
 ## 开发背景
 
 在使用 Antigravity App 的过程中，我遇到想拉下来阅读或二次开发的开源项目，本来希望能直接从远程仓库地址新建一个本地项目。但目前 Antigravity App 本身不支持直接通过远程 Git URL 新建项目，因此写了这个插件来衔接这部分。
