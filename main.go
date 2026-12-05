@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	_ "embed"
+	"encoding/json/v2"
 	"flag"
 	"fmt"
 	"log"
@@ -27,6 +28,21 @@ const (
 
 //go:embed web/dist/app.html
 var embeddedAppHTML string
+
+//go:embed plugin.json
+var embeddedPluginJSON []byte
+
+var appVersion = readPluginVersion()
+
+func readPluginVersion() string {
+	var meta struct {
+		Version string `json:"version"`
+	}
+	if err := json.Unmarshal(embeddedPluginJSON, &meta); err == nil && meta.Version != "" {
+		return meta.Version
+	}
+	return "0.0.0-dev"
+}
 
 type openGitCloneInput struct{}
 
@@ -80,7 +96,7 @@ func loadAppHTML() (string, error) {
 func newMCPServer(cfgStore *store.Store, runner gitclone.CommandRunner) *mcp.Server {
 	server := mcp.NewServer(&mcp.Implementation{
 		Name:    "git-clone",
-		Version: "0.1.0",
+		Version: appVersion,
 	}, nil)
 
 	registerUIResource(server)

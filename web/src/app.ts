@@ -3,6 +3,7 @@ import {
   applyDocumentTheme,
   applyHostStyleVariables,
 } from '@modelcontextprotocol/ext-apps';
+import pluginMeta from '../../plugin.json' with { type: 'json' };
 import { copyToClipboard } from './clipboard';
 import './dirModal';
 import type { DirBrowserModal, DirSelectDetail } from './dirModal';
@@ -111,7 +112,7 @@ function showError(message: string): void {
   resultBox.hidden = false;
 }
 
-const app = new App({ name: 'Git Clone', version: '0.1.0' }, {});
+const app = new App({ name: pluginMeta.displayName, version: pluginMeta.version }, {});
 dirModal.app = app;
 
 dirModal.addEventListener('dir-select', (event) => {
